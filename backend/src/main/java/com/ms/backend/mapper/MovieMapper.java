@@ -31,8 +31,9 @@ public class MovieMapper {
                 .description(entity.getDescription())
                 .duration(entity.getDuration())
                 .thumbnail(entity.getThumbnail())
-                .categories(categoryDto)
+                .categories(categoryDto.stream().map(CategoryDto::getName).toList())
                 .status(entity.getStatus())
+                .createdBy(entity.getCreatedBy().getEmail())
                 .build();
     }
 }

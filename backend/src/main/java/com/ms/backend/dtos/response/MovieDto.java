@@ -18,6 +18,7 @@ public class MovieDto {
     private String description;
     private String thumbnail;
     private int duration;
-    private List<CategoryDto> categories;
+    private List<String> categories;
     private MovieStatus status;
+    private String createdBy;
 }

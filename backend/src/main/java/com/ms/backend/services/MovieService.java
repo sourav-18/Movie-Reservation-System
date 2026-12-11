@@ -1,9 +1,6 @@
 package com.ms.backend.services;
 
-import com.ms.backend.dtos.request.MovieCreateDto;
-import com.ms.backend.dtos.request.MovieStatusUpdateDto;
-import com.ms.backend.dtos.request.MovieUpdateDto;
-import com.ms.backend.dtos.request.TheaterStatusUpdateDto;
+import com.ms.backend.dtos.request.*;
 import com.ms.backend.dtos.response.MovieDto;
 import com.ms.backend.entities.Category;
 import com.ms.backend.entities.Movie;
@@ -48,8 +45,11 @@ public class MovieService {
         return MovieMapper.toDto(newMovie);
     }
 
-    public List<MovieDto> listForAdmin(int page, int limit) {
-        Pageable pageable = PageRequest.of(page - 1, limit, Sort.by("id").descending());
+    public List<MovieDto> listForAdmin(PageLimitSortDto params) {
+        Pageable pageable = PageRequest.of(params.getPage() - 1,
+                params.getLimit(),
+                params.getSort() == 1 ? Sort.by("id").ascending() : Sort.by("id").descending()
+        );
         Page<Movie> movies = movieRepository.findAll(pageable);
         if (movies.isEmpty()) {
             throw new DataNotFoundException("movie not found");

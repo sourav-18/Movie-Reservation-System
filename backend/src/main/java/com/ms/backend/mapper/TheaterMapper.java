@@ -23,8 +23,9 @@ public class TheaterMapper {
         return TheaterDto.builder()
                 .id(entity.getId())
                 .name(entity.getName())
-                .city(CityMapper.toDto(entity.getCity()))
-                .createdBy(AdminMapper.toDto(entity.getCreatedBy()))
+                .city(entity.getCity().getName())
+                .status(entity.getStatus())
+                .createdBy(entity.getCreatedBy().getEmail())
                 .createdAt(entity.getCreatedAt())
                 .build();
     }

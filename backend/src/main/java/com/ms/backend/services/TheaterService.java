@@ -1,9 +1,6 @@
 package com.ms.backend.services;
 
-import com.ms.backend.dtos.request.TheaterAdminCreateDto;
-import com.ms.backend.dtos.request.TheaterCreateDto;
-import com.ms.backend.dtos.request.TheaterStatusUpdateDto;
-import com.ms.backend.dtos.request.TheaterUpdateDto;
+import com.ms.backend.dtos.request.*;
 import com.ms.backend.dtos.response.TheaterDetailsDto;
 import com.ms.backend.dtos.response.TheaterDto;
 import com.ms.backend.entities.City;
@@ -68,8 +65,12 @@ public class TheaterService {
         return dto;
     }
 
-    public List<TheaterDetailsDto> getTheaters(int page, int limit) {
-        Pageable pageable = PageRequest.of(page - 1, limit, Sort.by("id").descending());
+    public List<TheaterDto> getTheaters(PageLimitSortDto params) {
+        Pageable pageable = PageRequest.of(params.getPage() - 1,
+                params.getLimit(),
+                params.getSort() == 1 ? Sort.by("id").ascending() : Sort.by("id").descending()
+        );
+
         Page<Theater> theaters = theaterRepository.findAll(pageable);
         if (theaters.isEmpty()) {
             throw new DataNotFoundException("Theater not found");
@@ -77,7 +78,13 @@ public class TheaterService {
         String ans = "dddf";
         char[] charArray = ans.toCharArray();
         Arrays.sort(charArray);
-        return theaters.get().map(TheaterMapper::toDetailsDto).toList();
+        return theaters.get().map(TheaterMapper::toDto).toList();
+    }
+
+    public TheaterDto getDetailsById(Long id) {
+        Theater theater = theaterRepository.findById(id)
+                .orElseThrow(() -> new DataNotFoundException("Theater  not found"));
+        return TheaterMapper.toDto(theater);
     }
 
     @Transactional

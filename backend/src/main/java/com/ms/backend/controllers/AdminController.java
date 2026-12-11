@@ -35,15 +35,25 @@ public class AdminController {
     }
 
     @GetMapping("/theaters")
-    public ResponseEntity<ApiResponseDto<List<TheaterDetailsDto>>> theaterList(
-            @RequestParam(defaultValue = ConstantData.PAGINATION_DEFAULT_PAGE_NUMBER + "") Integer page,
-            @RequestParam(defaultValue = ConstantData.PAGINATION_DEFAULT_PAGE_SIZE + "") Integer limit
+    public ResponseEntity<ApiResponseDto<List<TheaterDto>>> theaterList(
+            @Valid @ModelAttribute PageLimitSortDto params
     ) {
-        List<TheaterDetailsDto> theaters = theaterService.getTheaters(page, limit);
-        ApiResponseDto<List<TheaterDetailsDto>> apiResponse =
+        List<TheaterDto> theaters = theaterService.getTheaters(params);
+        ApiResponseDto<List<TheaterDto>> apiResponse =
                 new ApiResponseDto<>(200, "Theater list fetch successfully", theaters);
         return ResponseEntity.status(200).body(apiResponse);
     }
+
+    @GetMapping("/theaters/{id}")
+    public ResponseEntity<ApiResponseDto<TheaterDto>> theaterDetails(
+            @PathVariable Long id
+    ) {
+        TheaterDto theaters = theaterService.getDetailsById(id);
+        ApiResponseDto<TheaterDto> apiResponse =
+                new ApiResponseDto<>(200, "Theater details fetch successfully", theaters);
+        return ResponseEntity.status(200).body(apiResponse);
+    }
+
 
     @PatchMapping("/theaters/status")
     public ResponseEntity<ApiResponseDto<Void>> theaterStatusUpdate(
@@ -77,10 +87,9 @@ public class AdminController {
 
     @GetMapping("/movies")
     public ResponseEntity<ApiResponseDto<List<MovieDto>>> movieList(
-            @RequestParam(defaultValue = ConstantData.PAGINATION_DEFAULT_PAGE_NUMBER + "") Integer page,
-            @RequestParam(defaultValue = ConstantData.PAGINATION_DEFAULT_PAGE_SIZE + "") Integer limit
+            @Valid @ModelAttribute PageLimitSortDto params
     ) {
-        List<MovieDto> theaters = movieService.listForAdmin(page, limit);
+        List<MovieDto> theaters = movieService.listForAdmin(params);
         ApiResponseDto<List<MovieDto>> apiResponse =
                 new ApiResponseDto<>(200, "movie list fetch successfully", theaters);
         return ResponseEntity.status(200).body(apiResponse);
@@ -98,7 +107,7 @@ public class AdminController {
 
     @PutMapping("/movies")
     public ResponseEntity<ApiResponseDto<MovieDto>> movieUpdate(
-           @Valid @RequestBody MovieUpdateDto body
+            @Valid @RequestBody MovieUpdateDto body
     ) {
         MovieDto update = movieService.update(body);
         ApiResponseDto<MovieDto> apiResponse =
