@@ -3,8 +3,7 @@ package com.ms.backend.entities;
 import com.ms.backend.entities.types.SeatTypes;
 import com.ms.backend.entities.types.ShowTimeStatus;
 import jakarta.persistence.*;
-import lombok.Getter;
-import lombok.Setter;
+import lombok.*;
 
 import java.time.LocalDate;
 import java.time.LocalTime;
@@ -17,6 +16,9 @@ import java.time.LocalTime;
         @Index(name = "ind_show_times_date",columnList = "date"),
         @Index(name = "ind_show_times_stat_time",columnList = "startTime"),
 })
+@Builder
+@NoArgsConstructor
+@AllArgsConstructor
 public class ShowTime {
 
     @Id
@@ -36,7 +38,7 @@ public class ShowTime {
     private Screen screen;
 
     @Column(nullable = false)
-    private LocalDate date;
+    private LocalDate startDate;
 
     @Column(nullable = false)
     private LocalTime startTime;

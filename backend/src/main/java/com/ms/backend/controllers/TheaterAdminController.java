@@ -1,9 +1,6 @@
 package com.ms.backend.controllers;
 
-import com.ms.backend.dtos.request.ScreenCreateDto;
-import com.ms.backend.dtos.request.ScreenStatusUpdateDto;
-import com.ms.backend.dtos.request.ScreenUpdateDto;
-import com.ms.backend.dtos.request.SeatListCreateDto;
+import com.ms.backend.dtos.request.*;
 import com.ms.backend.dtos.response.*;
 import com.ms.backend.entities.Screen;
 import com.ms.backend.services.ScreenService;
@@ -102,6 +99,18 @@ public class TheaterAdminController {
         List<SeatDto> screens= seatService.getSeatByScreen(theaterId,screenId);
         ApiResponseDto<List<SeatDto>> apiResponse =
                 new ApiResponseDto<>(200, "Theater screen seats fetch successfully",screens);
+        return ResponseEntity.status(200).body(apiResponse);
+    }
+
+    @PatchMapping("/theater/screen/seat/status")
+    public ResponseEntity<ApiResponseDto<?>> seatStatusUpdate(
+            HttpServletRequest request,
+            @Valid @RequestBody SeatStatusUpdateDto body
+    ) {
+        Long theaterId = (Long) request.getAttribute("theater-id");
+        seatService.statusUpdate(body,theaterId);
+        ApiResponseDto<?> apiResponse =
+                new ApiResponseDto<>(200, "seat status update successfully",null);
         return ResponseEntity.status(200).body(apiResponse);
     }
 

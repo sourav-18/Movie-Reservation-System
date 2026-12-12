@@ -2,6 +2,7 @@ package com.ms.backend.services;
 
 import com.ms.backend.dtos.DbInternal.RowColDbDto;
 import com.ms.backend.dtos.request.SeatListCreateDto;
+import com.ms.backend.dtos.request.SeatStatusUpdateDto;
 import com.ms.backend.dtos.response.SeatDto;
 import com.ms.backend.dtos.response.SeatListDto;
 import com.ms.backend.entities.Screen;
@@ -17,6 +18,7 @@ import com.ms.backend.repositories.TheaterAdminRepository;
 import com.ms.backend.repositories.TheaterRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 import java.util.Set;
@@ -72,6 +74,16 @@ public class SeatService {
             throw new DataNotFoundException("seat are not present in this theater");
         }
         return seatDtos;
+    }
+
+    @Transactional
+    public void statusUpdate(SeatStatusUpdateDto body, Long theaterId) {
+        Seat seat = seatRepository.findByIdAndScreenAndTheater(body.getId(),
+                        screenRepository.getReferenceById(body.getScreenId()),
+                        theaterRepository.getReferenceById(theaterId))
+                .orElseThrow(() -> new DataNotFoundException("seat not found"));
+        seat.setStatus(body.getStatus());
+
     }
 
 }
