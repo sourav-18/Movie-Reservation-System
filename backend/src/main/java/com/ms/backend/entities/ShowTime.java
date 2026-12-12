@@ -13,7 +13,7 @@ import java.time.LocalTime;
 @Setter
 @Table(name = "show_times",indexes = {
         @Index(name = "ind_show_times_status",columnList = "Status"),
-        @Index(name = "ind_show_times_date",columnList = "date"),
+        @Index(name = "ind_show_times_date",columnList = "startDate"),
         @Index(name = "ind_show_times_stat_time",columnList = "startTime"),
 })
 @Builder

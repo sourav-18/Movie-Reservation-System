@@ -5,6 +5,7 @@ import com.ms.backend.dtos.response.*;
 import com.ms.backend.entities.Screen;
 import com.ms.backend.services.ScreenService;
 import com.ms.backend.services.SeatService;
+import com.ms.backend.services.ShowTimeService;
 import com.ms.backend.services.TheaterService;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
@@ -25,6 +26,7 @@ public class TheaterAdminController {
     private final TheaterService theaterService;
     private final ScreenService screenService;
     private final SeatService seatService;
+    private final ShowTimeService showTimeService;
 
     @GetMapping("/my-theater")
     public ResponseEntity<ApiResponseDto<TheaterDto>> getMyTheaterDetails(HttpServletRequest request) {
@@ -39,7 +41,7 @@ public class TheaterAdminController {
     public ResponseEntity<ApiResponseDto<ScreenDto>> screenCreate(HttpServletRequest request, @Valid @RequestBody ScreenCreateDto body) {
         Long theaterAdminId = (Long) request.getAttribute("auth-id");
         Long theaterId = (Long) request.getAttribute("theater-id");
-        ScreenDto screenDto = screenService.createScreen(body,theaterId,theaterAdminId);
+        ScreenDto screenDto = screenService.createScreen(body, theaterId, theaterAdminId);
         ApiResponseDto<ScreenDto> apiResponse =
                 new ApiResponseDto<>(201, "Screen create successfully", screenDto);
         return ResponseEntity.status(201).body(apiResponse);
@@ -48,11 +50,11 @@ public class TheaterAdminController {
     @GetMapping("/theater/screen")
     public ResponseEntity<ApiResponseDto<List<ScreenDto>>> getMyTheaterScreenDetails(
             HttpServletRequest request
-            ) {
+    ) {
         Long theaterId = (Long) request.getAttribute("theater-id");
-        List<ScreenDto> screens= screenService.getScreenByTheater(theaterId);
+        List<ScreenDto> screens = screenService.getScreenByTheater(theaterId);
         ApiResponseDto<List<ScreenDto>> apiResponse =
-                new ApiResponseDto<>(200, "Theater screen fetch successfully",screens);
+                new ApiResponseDto<>(200, "Theater screen fetch successfully", screens);
         return ResponseEntity.status(200).body(apiResponse);
     }
 
@@ -60,11 +62,11 @@ public class TheaterAdminController {
     public ResponseEntity<ApiResponseDto<ScreenDto>> screenUpdate(
             HttpServletRequest request,
             @Valid @RequestBody ScreenUpdateDto body
-            ) {
+    ) {
         Long theaterId = (Long) request.getAttribute("theater-id");
-        ScreenDto screen= screenService.update(body,theaterId);
+        ScreenDto screen = screenService.update(body, theaterId);
         ApiResponseDto<ScreenDto> apiResponse =
-                new ApiResponseDto<>(200, "screen update successfully",screen);
+                new ApiResponseDto<>(200, "screen update successfully", screen);
         return ResponseEntity.status(200).body(apiResponse);
     }
 
@@ -74,9 +76,9 @@ public class TheaterAdminController {
             @Valid @RequestBody ScreenStatusUpdateDto body
     ) {
         Long theaterId = (Long) request.getAttribute("theater-id");
-        screenService.statusUpdate(body,theaterId);
+        screenService.statusUpdate(body, theaterId);
         ApiResponseDto<?> apiResponse =
-                new ApiResponseDto<>(200, "screen status update successfully",null);
+                new ApiResponseDto<>(200, "screen status update successfully", null);
         return ResponseEntity.status(200).body(apiResponse);
     }
 
@@ -84,7 +86,7 @@ public class TheaterAdminController {
     public ResponseEntity<ApiResponseDto<SeatListDto>> seatCreate(HttpServletRequest request, @Valid @RequestBody SeatListCreateDto body) {
         Long theaterAdminId = (Long) request.getAttribute("auth-id");
         Long theaterId = (Long) request.getAttribute("theater-id");
-        SeatListDto seatListDto = seatService.create(body,theaterId, theaterAdminId);
+        SeatListDto seatListDto = seatService.create(body, theaterId, theaterAdminId);
         ApiResponseDto<SeatListDto> apiResponse =
                 new ApiResponseDto<>(201, "Seat create successfully", seatListDto);
         return ResponseEntity.status(201).body(apiResponse);
@@ -96,9 +98,9 @@ public class TheaterAdminController {
             @PathVariable("screenId") Long screenId
     ) {
         Long theaterId = (Long) request.getAttribute("theater-id");
-        List<SeatDto> screens= seatService.getSeatByScreen(theaterId,screenId);
+        List<SeatDto> screens = seatService.getSeatByScreen(theaterId, screenId);
         ApiResponseDto<List<SeatDto>> apiResponse =
-                new ApiResponseDto<>(200, "Theater screen seats fetch successfully",screens);
+                new ApiResponseDto<>(200, "Theater screen seats fetch successfully", screens);
         return ResponseEntity.status(200).body(apiResponse);
     }
 
@@ -108,10 +110,23 @@ public class TheaterAdminController {
             @Valid @RequestBody SeatStatusUpdateDto body
     ) {
         Long theaterId = (Long) request.getAttribute("theater-id");
-        seatService.statusUpdate(body,theaterId);
+        seatService.statusUpdate(body, theaterId);
         ApiResponseDto<?> apiResponse =
-                new ApiResponseDto<>(200, "seat status update successfully",null);
+                new ApiResponseDto<>(200, "seat status update successfully", null);
         return ResponseEntity.status(200).body(apiResponse);
+    }
+
+    @PostMapping("/theater/screen/show-time")
+    public ResponseEntity<ApiResponseDto<ShowTimeDto>> createShowTime(
+            HttpServletRequest request,
+            @Valid @RequestBody ShowTimeCreateDto body
+    ) {
+        Long theaterId = (Long) request.getAttribute("theater-id");
+        ShowTimeDto showTimeDto = showTimeService.create(body, theaterId);
+        ApiResponseDto<ShowTimeDto> apiResponse =
+                new ApiResponseDto<>(201, "Show time create successfully", showTimeDto);
+        return ResponseEntity.status(201).body(apiResponse);
+
     }
 
 
