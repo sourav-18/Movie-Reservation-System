@@ -1,5 +1,6 @@
 package com.ms.backend.dtos.response;
 
+import com.fasterxml.jackson.annotation.JsonInclude;
 import com.ms.backend.entities.types.SeatStatus;
 import com.ms.backend.entities.types.SeatTypes;
 import lombok.*;
@@ -9,10 +10,12 @@ import lombok.*;
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
+@JsonInclude(JsonInclude.Include.NON_NULL)
 public class SeatDto {
     private long id;
     private SeatTypes seatType;
     private SeatStatus status;
     private int rowNumber;
     private int columnNumber;
+    private String createdBy;
 }

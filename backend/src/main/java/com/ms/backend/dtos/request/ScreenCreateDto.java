@@ -10,10 +10,6 @@ import lombok.Setter;
 @Getter
 @Setter
 public class ScreenCreateDto {
-    @Positive
-    @NotNull
-    private Long theaterId;
-
     @Size(max = 100,min = 2)
     @NotBlank
     private String name;

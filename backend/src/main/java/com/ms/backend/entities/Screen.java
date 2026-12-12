@@ -1,5 +1,7 @@
 package com.ms.backend.entities;
 
+import com.ms.backend.entities.types.MovieStatus;
+import com.ms.backend.entities.types.ScreenStatus;
 import jakarta.persistence.*;
 import lombok.*;
 
@@ -27,6 +29,10 @@ public class Screen {
 
     @OneToMany(mappedBy = "screen")
     private List<Seat> seats=new ArrayList<>();
+
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false)
+    private ScreenStatus status = ScreenStatus.ACTIVE;
 
     @ManyToOne
     @JoinColumn(name = "crated_by",updatable = false)

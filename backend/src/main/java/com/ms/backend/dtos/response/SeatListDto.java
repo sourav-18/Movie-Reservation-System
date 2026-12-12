@@ -12,6 +12,5 @@ import java.util.List;
 public class SeatListDto {
     private Long theaterId;
     private Long screeId;
-    private Long cratedBy;
     private List<SeatDto> seats;
 }

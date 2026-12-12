@@ -27,7 +27,8 @@ public interface SeatRepository extends JpaRepository<Seat, Long> {
             s.seatType AS seatType,
             s.status AS status,
             s.rowNumber AS rowNumber,
-            s.columnNumber AS columnNumber
+            s.columnNumber AS columnNumber,
+            s.createdBy.email AS createdBy
             )
             FROM Seat s
             WHERE s.screen.id = :screenId

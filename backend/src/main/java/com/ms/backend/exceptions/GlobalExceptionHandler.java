@@ -44,6 +44,11 @@ public class GlobalExceptionHandler {
         return ResponseEntity.status(400)
                 .body(new ApiErrorResponseDto(400,ex.getMessage()));
     }
+    @ExceptionHandler(ScreenNameAlreadyExist.class)
+    public ResponseEntity<ApiErrorResponseDto> handleException(ScreenNameAlreadyExist ex) {
+        return ResponseEntity.status(400)
+                .body(new ApiErrorResponseDto(400,ex.getMessage()));
+    }
     @ExceptionHandler(DataNotFoundException.class)
     public ResponseEntity<ApiErrorResponseDto> handleException(DataNotFoundException ex) {
         return ResponseEntity.status(404)

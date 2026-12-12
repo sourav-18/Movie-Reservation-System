@@ -5,6 +5,7 @@ import com.ms.backend.dtos.response.ScreenDto;
 import com.ms.backend.entities.Screen;
 import com.ms.backend.entities.Theater;
 import com.ms.backend.entities.TheaterAdmin;
+import com.ms.backend.entities.types.ScreenStatus;
 
 import java.util.ArrayList;
 
@@ -15,6 +16,7 @@ public class ScreenMapper {
                 .theater(theater)
                 .createdBy(theaterAdmin)
                 .seats(new ArrayList<>())
+                .status(ScreenStatus.ACTIVE)
                 .build();
     }
 
@@ -23,6 +25,8 @@ public class ScreenMapper {
                 .id(entity.getId())
                 .theaterId(entity.getTheater().getId())
                 .name(entity.getName())
+                .status(entity.getStatus())
+                .createdBy(entity.getCreatedBy().getEmail())
                 .build();
 
     }

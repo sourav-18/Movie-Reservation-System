@@ -15,10 +15,6 @@ import java.util.List;
 public class SeatListCreateDto {
     @NotNull
     @Positive
-    private Long theaterId;
-
-    @NotNull
-    @Positive
     private Long screenId;
 
     @NotEmpty

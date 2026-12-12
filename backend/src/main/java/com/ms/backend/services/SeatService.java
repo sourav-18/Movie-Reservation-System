@@ -31,11 +31,10 @@ public class SeatService {
     private final SeatRepository seatRepository;
     private final TheaterAdminRepository theaterAdminRepository;
 
-    public SeatListDto create(SeatListCreateDto body, Long theaterAdminId) {
-        Theater theater = theaterRepository.findById(body.getTheaterId())
-                .orElseThrow(() -> new DataNotFoundException("Theater id not found"));
+    public SeatListDto create(SeatListCreateDto body, Long theaterId, Long theaterAdminId) {
+        Theater theater = theaterRepository.getReferenceById(theaterId);
 
-        Screen screen = screenRepository.findById(body.getTheaterId())
+        Screen screen = screenRepository.findByIdAndTheater(body.getScreenId(), theater)
                 .orElseThrow(() -> new DataNotFoundException("Screen id not found"));
 
         List<RowColDbDto> rowCols = seatRepository.getRowAndColumnByScreenId(body.getScreenId());
@@ -58,15 +57,16 @@ public class SeatService {
                 .toEntity(item, screen, theater, theaterAdminReference)).toList();
         seatRepository.saveAll(newSeats);
 
-        List<SeatDto> seatDtos = newSeats.stream().map(SeatMapper::toDto).toList();
+        List<SeatDto> seatDtos = newSeats.stream().map((item) -> {
+            SeatDto dto = SeatMapper.toDto(item);
+            dto.setCreatedBy(null);
+            return dto;
+        }).toList();
+
         return SeatMapper.toDto(seatDtos, screen, theater);
     }
 
-    public List<SeatDto> getSeatByScreen(Long theaterAdminId, Long screenId) {
-        TheaterAdmin theaterAdmin = theaterAdminRepository.findById(theaterAdminId)
-                .orElseThrow(() -> new DataNotFoundException("Theater admin id not found"));
-        Long theaterId = theaterAdmin.getTheater().getId();
-
+    public List<SeatDto> getSeatByScreen(Long theaterId, Long screenId) {
         List<SeatDto> seatDtos = seatRepository.findSeatByScreenId(screenId, theaterId);
         if (seatDtos.isEmpty()) {
             throw new DataNotFoundException("seat are not present in this theater");

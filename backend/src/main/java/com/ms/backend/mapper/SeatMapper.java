@@ -29,6 +29,8 @@ public class SeatMapper {
                 .seatType(entity.getSeatType())
                 .rowNumber(entity.getColumnNumber())
                 .columnNumber(entity.getColumnNumber())
+                .status(entity.getStatus())
+                .createdBy(entity.getCreatedBy().getEmail())
                 .build();
     }
 
