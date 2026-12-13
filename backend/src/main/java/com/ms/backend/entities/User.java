@@ -36,6 +36,9 @@ public class User {
     @Column(nullable = false)
     private UserStatus status = UserStatus.ACTIVE;
 
+    @ManyToOne
+    private City city;
+
     @CreatedDate
     private LocalDateTime createdAt;
 }

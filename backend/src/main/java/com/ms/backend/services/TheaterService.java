@@ -1,8 +1,10 @@
 package com.ms.backend.services;
 
+import com.ms.backend.dtos.DbInternal.MovieShowTimeDto;
+import com.ms.backend.dtos.DbInternal.TheaterBasicInfoDto;
 import com.ms.backend.dtos.request.*;
-import com.ms.backend.dtos.response.TheaterDetailsDto;
 import com.ms.backend.dtos.response.TheaterDto;
+import com.ms.backend.dtos.response.TheaterMovieShowTimeResDto;
 import com.ms.backend.entities.City;
 import com.ms.backend.entities.Theater;
 import com.ms.backend.entities.TheaterAdmin;
@@ -11,10 +13,7 @@ import com.ms.backend.exceptions.DataNotFoundException;
 import com.ms.backend.exceptions.EmailAlreadyExistException;
 import com.ms.backend.mapper.TheaterAdminMapper;
 import com.ms.backend.mapper.TheaterMapper;
-import com.ms.backend.repositories.AdminRepository;
-import com.ms.backend.repositories.CityRepository;
-import com.ms.backend.repositories.TheaterAdminRepository;
-import com.ms.backend.repositories.TheaterRepository;
+import com.ms.backend.repositories.*;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
@@ -25,6 +24,8 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.util.Arrays;
 import java.util.List;
+import java.util.Map;
+import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
@@ -34,6 +35,7 @@ public class TheaterService {
     private final AdminRepository adminRepository;
     private final TheaterRepository theaterRepository;
     private final TheaterAdminRepository theaterAdminRepository;
+    private final ShowTimeRepository showTimeRepository;
 
     private final TheaterAdminService theaterAdminService;
 
@@ -108,10 +110,35 @@ public class TheaterService {
         return TheaterMapper.toDto(theater);
     }
 
-    public boolean isActive(Long theaterId) {
+    private boolean isActive(Long theaterId) {
         Theater theater = theaterRepository.findById(theaterId).orElse(null);
         if (theater == null || theater.getStatus() == TheaterStatus.INACTIVE) return false;
         return true;
+    }
+
+    public Object getTheaterByMovieShowTime(TheaterMovieShowTimeDto params, Long cityId) {
+        Pageable pageable = PageRequest.of(params.getPage() - 1,
+                params.getLimit(),
+                Sort.by("T.id").ascending()
+        );
+        List<TheaterBasicInfoDto> theaterBasicInfos = theaterRepository.findByMovieShowTime(cityId,
+                params.getMovieId(),
+                params.getShowDate(), pageable);
+        List<Long> theaterIds = theaterBasicInfos.stream().map(TheaterBasicInfoDto::getId).toList();
+
+        List<MovieShowTimeDto> movieShowTime = showTimeRepository.findMovieShowTime(theaterIds, params.getShowDate(), params.getMovieId());
+        Map<Long, List<MovieShowTimeDto>> showTimeMap = movieShowTime.stream().collect(Collectors.groupingBy(
+                MovieShowTimeDto::getTheaterId,
+                Collectors.mapping((item) -> item, Collectors.toList())
+        ));
+
+        return theaterBasicInfos.stream().map((item) -> {
+            return TheaterMovieShowTimeResDto.builder()
+                    .theaterId(item.getId())
+                    .theaterName(item.getName())
+                    .times(showTimeMap.get(item.getId()))
+                    .build();
+        }).toList();
     }
 
 
