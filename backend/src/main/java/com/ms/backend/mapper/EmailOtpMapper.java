@@ -8,6 +8,7 @@ public class EmailOtpMapper {
         return EmailOtp.builder()
                 .email(body.getEmail())
                 .otpType(body.getOtpType())
-                .opt(otp).build();
+                .isUsed(false)
+                .otp(otp).build();
     }
 }

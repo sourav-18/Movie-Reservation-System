@@ -79,6 +79,18 @@ public class GlobalExceptionHandler {
                 .body(new ApiErrorResponseDto(400,ex.getMessage()));
     }
 
+    @ExceptionHandler(InvalidOtpException.class)
+    public ResponseEntity<ApiErrorResponseDto> handleException(InvalidOtpException ex) {
+        return ResponseEntity.status(400)
+                .body(new ApiErrorResponseDto(400,ex.getMessage()));
+    }
+
+    @ExceptionHandler(AlreadyExistException.class)
+    public ResponseEntity<ApiErrorResponseDto> handleException(AlreadyExistException ex) {
+        return ResponseEntity.status(400)
+                .body(new ApiErrorResponseDto(400,ex.getMessage()));
+    }
+
 //    @ExceptionHandler(AccessDeniedException.class)
 //    public ResponseEntity<ApiErrorResponseDto> handleException(AccessDeniedException ex) {
 //        return ResponseEntity.status(HttpStatus.FORBIDDEN)

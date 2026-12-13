@@ -2,9 +2,12 @@ package com.ms.backend.controllers;
 
 import com.ms.backend.dtos.request.AdminLoginDto;
 import com.ms.backend.dtos.request.TheaterAdminLoginDto;
+import com.ms.backend.dtos.request.UserLoginDto;
+import com.ms.backend.dtos.request.UserSignupDto;
 import com.ms.backend.dtos.response.AdminDto;
 import com.ms.backend.dtos.response.ApiResponseDto;
 import com.ms.backend.dtos.response.TheaterAdminDto;
+import com.ms.backend.dtos.response.UserDto;
 import com.ms.backend.services.AuthService;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
@@ -38,6 +41,26 @@ public class AuthController {
         response.setHeader("X-Access-Token", theaterAdminDto.getToken());
         ApiResponseDto<TheaterAdminDto> apiResponse =
                 new ApiResponseDto<>(200, "Theater Admin Login successfully", theaterAdminDto);
+        return ResponseEntity.status(200).body(apiResponse);
+    }
+
+    @PostMapping("/users/signup")
+    public ResponseEntity<ApiResponseDto<UserDto>> userSignup(@Valid @RequestBody UserSignupDto body,
+                                                              HttpServletResponse response) {
+        UserDto userDto = authService.userSignup(body);
+        response.setHeader("X-Access-Token", userDto.getToken());
+        ApiResponseDto<UserDto> apiResponse =
+                new ApiResponseDto<>(200, "User signup successfully", userDto);
+        return ResponseEntity.status(200).body(apiResponse);
+    }
+
+    @PostMapping("/users/login")
+    public ResponseEntity<ApiResponseDto<UserDto>> userLogin(@Valid @RequestBody UserLoginDto body,
+                                                             HttpServletResponse response) {
+        UserDto userDto = authService.userLogin(body);
+        response.setHeader("X-Access-Token", userDto.getToken());
+        ApiResponseDto<UserDto> apiResponse =
+                new ApiResponseDto<>(200, "User Login successfully", userDto);
         return ResponseEntity.status(200).body(apiResponse);
     }
 }

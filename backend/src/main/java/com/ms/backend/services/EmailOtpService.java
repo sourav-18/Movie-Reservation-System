@@ -7,8 +7,10 @@ import com.ms.backend.entities.EmailOtp;
 import com.ms.backend.mapper.EmailOtpMapper;
 import com.ms.backend.repositories.EmailOtpRepository;
 import lombok.RequiredArgsConstructor;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
+import java.util.Objects;
 import java.util.concurrent.ThreadLocalRandom;
 
 @Service
@@ -18,16 +20,21 @@ public class EmailOtpService {
     private final EmailOtpRepository emailOtpRepository;
     private final EmailService emailService;
 
+    @Value("${spring.profiles.active}")
+    private String currentProfile;
+
     public void sendOtp(EmailOtpSentDto body) {
-        int otp = getRandomOtp();
+        int otp = 1234;
+        if (Objects.equals(currentProfile, "prod")) {
+            otp = getRandomOtp();
+            EmailDetailsFormat emailDetailsFormat = EmailDetailsFormat.builder()
+                    .to(body.getEmail())
+                    .subject("Email Verification - Your OTP Code")
+                    .msgBody(getSimpleOtpMessageBody(otp))
+                    .build();
+            emailService.sendSimpleMail(emailDetailsFormat);
+        }
         EmailOtp entity = EmailOtpMapper.toEntity(body, otp);
-        EmailDetailsFormat emailDetailsFormat = EmailDetailsFormat.builder()
-                .to(entity.getEmail())
-                .to(body.getEmail())
-                .subject("Email Verification - Your OTP Code")
-                .msgBody(getSimpleOtpMessageBody(otp))
-                .build();
-        emailService.sendSimpleMail(emailDetailsFormat);
         emailOtpRepository.save(entity);
     }
 

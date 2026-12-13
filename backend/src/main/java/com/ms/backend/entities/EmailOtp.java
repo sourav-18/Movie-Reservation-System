@@ -24,7 +24,7 @@ public class EmailOtp {
     private Long id;
 
     @Column(nullable = false)
-    private int opt;
+    private int otp;
 
     @Column(nullable = false)
     private String email;
@@ -32,6 +32,9 @@ public class EmailOtp {
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
     private EmailOtpType otpType;
+
+    @Column(nullable = false,name = "is_used")
+    private boolean isUsed = false;
 
     @CreatedDate
     @Column(nullable = false)
