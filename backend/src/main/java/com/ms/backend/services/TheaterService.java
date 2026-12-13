@@ -116,7 +116,7 @@ public class TheaterService {
         return true;
     }
 
-    public Object getTheaterByMovieShowTime(TheaterMovieShowTimeDto params, Long cityId) {
+    public List<TheaterMovieShowTimeResDto> getTheaterByMovieShowTime(TheaterMovieShowTimeDto params, Long cityId) {
         Pageable pageable = PageRequest.of(params.getPage() - 1,
                 params.getLimit(),
                 Sort.by("T.id").ascending()
@@ -124,6 +124,11 @@ public class TheaterService {
         List<TheaterBasicInfoDto> theaterBasicInfos = theaterRepository.findByMovieShowTime(cityId,
                 params.getMovieId(),
                 params.getShowDate(), pageable);
+
+        if (theaterBasicInfos.isEmpty()) {
+            throw new DataNotFoundException("Theater not found");
+        }
+
         List<Long> theaterIds = theaterBasicInfos.stream().map(TheaterBasicInfoDto::getId).toList();
 
         List<MovieShowTimeDto> movieShowTime = showTimeRepository.findMovieShowTime(theaterIds, params.getShowDate(), params.getMovieId());

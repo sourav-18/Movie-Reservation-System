@@ -18,6 +18,7 @@ public class UserMapper {
         return UserDto.builder()
                 .id(entity.getId())
                 .name(entity.getName())
+                .cityId(entity.getCity() != null ? entity.getCity().getId() : null)
                 .email(entity.getEmail()).build();
     }
 }
