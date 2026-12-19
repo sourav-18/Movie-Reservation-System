@@ -15,6 +15,7 @@ import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import java.util.HashMap;
 import java.util.List;
 
 @RestController
@@ -29,6 +30,7 @@ public class TheaterController {
             HttpServletRequest request,
             @Valid @ModelAttribute TheaterMovieShowTimeDto params
     ) {
+
         Long cityId = (Long) request.getAttribute("city-id");
         List<TheaterMovieShowTimeResDto> dtos = theaterService.getTheaterByMovieShowTime(params, cityId);
         ApiResponseDto<List<TheaterMovieShowTimeResDto>> apiResponse =

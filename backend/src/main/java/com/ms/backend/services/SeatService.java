@@ -1,26 +1,26 @@
 package com.ms.backend.services;
 
 import com.ms.backend.dtos.DbInternal.RowColDbDto;
+import com.ms.backend.dtos.request.BookSeatDto;
 import com.ms.backend.dtos.request.SeatListCreateDto;
 import com.ms.backend.dtos.request.SeatStatusUpdateDto;
 import com.ms.backend.dtos.response.SeatDto;
 import com.ms.backend.dtos.response.SeatListDto;
-import com.ms.backend.entities.Screen;
-import com.ms.backend.entities.Seat;
-import com.ms.backend.entities.Theater;
-import com.ms.backend.entities.TheaterAdmin;
+import com.ms.backend.entities.*;
+import com.ms.backend.entities.types.ShowTimeStatus;
 import com.ms.backend.exceptions.DataNotFoundException;
+import com.ms.backend.exceptions.InActiveStatusException;
 import com.ms.backend.exceptions.SeatAlreadyExistsException;
+import com.ms.backend.mapper.BookSeatMapper;
 import com.ms.backend.mapper.SeatMapper;
-import com.ms.backend.repositories.ScreenRepository;
-import com.ms.backend.repositories.SeatRepository;
-import com.ms.backend.repositories.TheaterAdminRepository;
-import com.ms.backend.repositories.TheaterRepository;
+import com.ms.backend.repositories.*;
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
+import java.util.Objects;
 import java.util.Set;
 import java.util.stream.Collectors;
 
@@ -32,6 +32,9 @@ public class SeatService {
     private final ScreenRepository screenRepository;
     private final SeatRepository seatRepository;
     private final TheaterAdminRepository theaterAdminRepository;
+    private final ShowTimeRepository showTimeRepository;
+    private final BookSeatRepository bookSeatRepository;
+    private final UserRepository userRepository;
 
     public SeatListDto create(SeatListCreateDto body, Long theaterId, Long theaterAdminId) {
         Theater theater = theaterRepository.getReferenceById(theaterId);
@@ -84,6 +87,26 @@ public class SeatService {
                 .orElseThrow(() -> new DataNotFoundException("seat not found"));
         seat.setStatus(body.getStatus());
 
+    }
+
+    public Object bookSeat(BookSeatDto body, Long userId) {
+        ShowTime showTime = showTimeRepository.findById(body.getShowTimeId())
+                .orElseThrow(() -> new DataNotFoundException("ShowTime not found"));
+        if (showTime.getStatus() != ShowTimeStatus.ACTIVE) {
+            throw new InActiveStatusException("ShowTime is not Active", HttpStatus.BAD_REQUEST);
+        }
+        Seat seat = seatRepository.findById(body.getSeatId())
+                .orElseThrow(() -> new DataNotFoundException("Seat not found"));
+
+        if(!Objects.equals(seat.getScreen().getId(), showTime.getScreen().getId())){
+            throw new DataNotFoundException("Seat not found for this ShowTime");
+        }
+        //todo check seat is already booked or not !
+        //todo payment
+        User userReference = userRepository.getReferenceById(userId);
+        BookSeat bookSeatEntity = BookSeatMapper.toEntity(userReference, showTime, seat);
+        bookSeatRepository.save(bookSeatEntity);
+        return bookSeatEntity.getId();
     }
 
 }
