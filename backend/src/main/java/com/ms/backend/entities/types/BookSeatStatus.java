@@ -2,7 +2,7 @@ package com.ms.backend.entities.types;
 
 public enum BookSeatStatus {
     BOOKED,
-    REVERSED,
+    RESERVED,
     FAILED,
     CANCEL
 }

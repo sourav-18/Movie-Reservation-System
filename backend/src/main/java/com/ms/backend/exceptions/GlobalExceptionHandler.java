@@ -91,6 +91,12 @@ public class GlobalExceptionHandler {
                 .body(new ApiErrorResponseDto(400,ex.getMessage()));
     }
 
+    @ExceptionHandler(SeatAlreadyBookException.class)
+    public ResponseEntity<ApiErrorResponseDto> handleException(SeatAlreadyBookException ex) {
+        return ResponseEntity.status(400)
+                .body(new ApiErrorResponseDto(400,ex.getMessage()));
+    }
+
 //    @ExceptionHandler(AccessDeniedException.class)
 //    public ResponseEntity<ApiErrorResponseDto> handleException(AccessDeniedException ex) {
 //        return ResponseEntity.status(HttpStatus.FORBIDDEN)

@@ -2,14 +2,17 @@ package com.ms.backend.services;
 
 import com.ms.backend.dtos.DbInternal.RowColDbDto;
 import com.ms.backend.dtos.request.BookSeatDto;
+import com.ms.backend.dtos.request.SeatCreateDto;
 import com.ms.backend.dtos.request.SeatListCreateDto;
 import com.ms.backend.dtos.request.SeatStatusUpdateDto;
 import com.ms.backend.dtos.response.SeatDto;
 import com.ms.backend.dtos.response.SeatListDto;
 import com.ms.backend.entities.*;
+import com.ms.backend.entities.types.BookSeatStatus;
 import com.ms.backend.entities.types.ShowTimeStatus;
 import com.ms.backend.exceptions.DataNotFoundException;
 import com.ms.backend.exceptions.InActiveStatusException;
+import com.ms.backend.exceptions.SeatAlreadyBookException;
 import com.ms.backend.exceptions.SeatAlreadyExistsException;
 import com.ms.backend.mapper.BookSeatMapper;
 import com.ms.backend.mapper.SeatMapper;
@@ -19,6 +22,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.HashSet;
 import java.util.List;
 import java.util.Objects;
 import java.util.Set;
@@ -35,12 +39,23 @@ public class SeatService {
     private final ShowTimeRepository showTimeRepository;
     private final BookSeatRepository bookSeatRepository;
     private final UserRepository userRepository;
+    private final ScreenSeatCategoryRepository screenSeatCategoryRepository;
 
     public SeatListDto create(SeatListCreateDto body, Long theaterId, Long theaterAdminId) {
         Theater theater = theaterRepository.getReferenceById(theaterId);
 
         Screen screen = screenRepository.findByIdAndTheater(body.getScreenId(), theater)
                 .orElseThrow(() -> new DataNotFoundException("Screen id not found"));
+
+        Set<Long> seatCategoryIds = body.getSeats().stream()
+                .map(SeatCreateDto::getCategoryId)
+                .collect(Collectors.toSet());
+
+        Integer seatCategoryCount = screenSeatCategoryRepository.matchingCategoryCount(screen, seatCategoryIds);
+
+        if (seatCategoryCount != seatCategoryIds.size()) {
+            throw new DataNotFoundException("seat CategoryId not found");
+        }
 
         List<RowColDbDto> rowCols = seatRepository.getRowAndColumnByScreenId(body.getScreenId());
 
@@ -59,7 +74,9 @@ public class SeatService {
         TheaterAdmin theaterAdminReference = theaterAdminRepository.getReferenceById(theaterAdminId);
 
         List<Seat> newSeats = body.getSeats().stream().map((item) -> SeatMapper
-                .toEntity(item, screen, theater, theaterAdminReference)).toList();
+                .toEntity(item,
+                        screenSeatCategoryRepository.getReferenceById(item.getCategoryId()),
+                        screen, theater, theaterAdminReference)).toList();
         seatRepository.saveAll(newSeats);
 
         List<SeatDto> seatDtos = newSeats.stream().map((item) -> {
@@ -98,11 +115,15 @@ public class SeatService {
         Seat seat = seatRepository.findById(body.getSeatId())
                 .orElseThrow(() -> new DataNotFoundException("Seat not found"));
 
-        if(!Objects.equals(seat.getScreen().getId(), showTime.getScreen().getId())){
+        if (!Objects.equals(seat.getScreen().getId(), showTime.getScreen().getId())) {
             throw new DataNotFoundException("Seat not found for this ShowTime");
         }
-        //todo check seat is already booked or not !
         //todo payment
+        BookSeat isAlreadyBookSeat = bookSeatRepository.findByShowTimeAndSeatAndStatusIn(showTime, seat,
+                List.of(BookSeatStatus.BOOKED, BookSeatStatus.RESERVED)).orElse(null);
+        if (isAlreadyBookSeat != null) {
+            throw new SeatAlreadyBookException(isAlreadyBookSeat.getStatus());
+        }
         User userReference = userRepository.getReferenceById(userId);
         BookSeat bookSeatEntity = BookSeatMapper.toEntity(userReference, showTime, seat);
         bookSeatRepository.save(bookSeatEntity);

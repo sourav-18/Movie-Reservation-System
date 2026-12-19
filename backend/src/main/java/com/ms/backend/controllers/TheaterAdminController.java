@@ -9,6 +9,7 @@ import com.ms.backend.services.ShowTimeService;
 import com.ms.backend.services.TheaterService;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
+import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.repository.query.Param;
 import org.springframework.http.ResponseEntity;
@@ -129,5 +130,25 @@ public class TheaterAdminController {
 
     }
 
+    @PostMapping("/theater/screen/seat-category")
+    public ResponseEntity<ApiResponseDto<ScreenSeatCategoryDto>> seatCategory(HttpServletRequest request,
+                                                                              @Valid @RequestBody ScreenCategoryCreateDto body) {
+        Long theaterAdminId = (Long) request.getAttribute("auth-id");
+        Long theaterId = (Long) request.getAttribute("theater-id");
+        ScreenSeatCategoryDto screenSeatCategoryDto = screenService.addCategory(body, theaterId, theaterAdminId);
+        ApiResponseDto<ScreenSeatCategoryDto> apiResponse =
+                new ApiResponseDto<>(201, "Screen Seat Category add successfully", screenSeatCategoryDto);
+        return ResponseEntity.status(201).body(apiResponse);
+    }
+
+    @GetMapping("/theater/screen/{screenId}/seat-category")
+    public ResponseEntity<ApiResponseDto<List<ScreenSeatCategoryDto>>> seatCategoryList(HttpServletRequest request,
+                                                                                        @PathVariable Long screenId) {
+        Long theaterId = (Long) request.getAttribute("theater-id");
+        List<ScreenSeatCategoryDto> screenSeatCategoryDto = screenService.screenSeatCategoryList(screenId, theaterId);
+        ApiResponseDto<List<ScreenSeatCategoryDto>> apiResponse =
+                new ApiResponseDto<>(200, "Screen Seat Category list fetch successfully", screenSeatCategoryDto);
+        return ResponseEntity.status(200).body(apiResponse);
+    }
 
 }

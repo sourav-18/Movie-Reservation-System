@@ -23,9 +23,9 @@ public class Seat {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Enumerated(EnumType.STRING)
-    @Column(nullable = false,name = "seat_type")
-    private SeatTypes seatType;
+    @ManyToOne
+    @JoinColumn(name = "seat_category_id",nullable = false)
+    private ScreenSeatCategory seatCategory;
 
     @Column(nullable = false,name = "row_number")
     private int rowNumber;

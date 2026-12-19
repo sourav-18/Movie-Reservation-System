@@ -14,7 +14,7 @@ public class BookSeatMapper {
                 .user(user)
                 .showTime(showTime)
                 .seat(seat)
-                .status(BookSeatStatus.REVERSED)
+                .status(BookSeatStatus.RESERVED)
                 .build();
     }
 }

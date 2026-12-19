@@ -13,7 +13,7 @@ import lombok.*;
 @JsonInclude(JsonInclude.Include.NON_NULL)
 public class SeatDto {
     private long id;
-    private SeatTypes seatType;
+    private String seatCategory;
     private SeatStatus status;
     private int rowNumber;
     private int columnNumber;

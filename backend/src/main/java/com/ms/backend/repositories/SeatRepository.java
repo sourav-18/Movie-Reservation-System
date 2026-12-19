@@ -27,7 +27,7 @@ public interface SeatRepository extends JpaRepository<Seat, Long> {
     @Query("""
             SELECT new com.ms.backend.dtos.response.SeatDto(
             s.id AS id,
-            s.seatType AS seatType,
+            s.seatCategory.category AS seatCategory,
             s.status AS status,
             s.rowNumber AS rowNumber,
             s.columnNumber AS columnNumber,
